@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mayumi Japanese Foods - Menu Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fcfcfc;
+            color: #1a1a1a;
+            scroll-behavior: smooth;
+        }
+
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .accent-color {
+            color: #ff6b6b;
+        }
+
+        .item-card {
+            background: #ffffff;
+            border: 1px solid #f0f0f0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .item-card:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border-color: #ff6b6b;
+        }
+
+        .category-btn {
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .category-btn.active {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            border-color: #1a1a1a;
+        }
+
+        #cart-count {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .animate-slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        @keyframes toastIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .toast-notification {
+            animation: toastIn 0.3s ease-out;
+        }
+
+        .category-header {
+            grid-column: 1 / -1;
+            padding: 2rem 0 1rem 0;
+            border-bottom: 2px solid #f0f0f0;
+            margin-bottom: 1rem;
+        }
+
+        input, select, textarea {
+            border: 1px solid #e5e7eb;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            width: 100%;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #ff6b6b;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Container de Notificações -->
+    <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center pointer-events-none"></div>
+
+    <!-- Header Minimalista -->
+    <header class="pt-12 pb-6 px-6 text-center">
+        <h1 class="text-4xl font-serif tracking-tight mb-1">Mayumi</h1>
+        <p class="text-[10px] tracking-[0.4em] uppercase text-gray-400 font-medium mb-3">Japanese Foods</p>
+        
+        <!-- Horário e Status -->
+        <div class="flex flex-col items-center space-y-2">
+            <p class="text-xs text-gray-500 font-medium">
+                <i class="far fa-clock mr-1"></i> Atendimento: 19:00 às 23:00
+            </p>
+            <div id="shop-status-badge">
+                <!-- Injetado via JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Filtros de Categoria -->
+    <nav class="sticky top-0 z-20 bg-[#fcfcfc]/95 backdrop-blur-md py-4 px-4 border-b border-gray-100 overflow-x-auto no-scrollbar">
+        <div class="flex space-x-2" id="nav-filters">
+            <button class="category-btn active px-5 py-2 rounded-full border border-gray-200 text-xs font-medium" onclick="filterMenu('todos')">Todos</button>
+            <button class="category-btn px-5 py-2 rounded-full border border-gray-200 text-xs font-medium" onclick="filterMenu('combos')">Combos</button>
+            <button class="category-btn px-5 py-2 rounded-full border border-gray-200 text-xs font-medium" onclick="filterMenu('hots')">Hots</button>
+            <button class="category-btn px-5 py-2 rounded-full border border-gray-200 text-xs font-medium" onclick="filterMenu('temakis')">Temakis</button>
+            <button class="category-btn px-5 py-2 rounded-full border border-gray-200 text-xs font-medium" onclick="filterMenu('uramakis')">Uramakis</button>
+            <button class="category-btn px-5 py-2 rounded-full border border-gray-200 text-xs font-medium" onclick="filterMenu('especiais')">Especiais/Fusion</button>
+            <button class="category-btn px-5 py-2 rounded-full border border-gray-200 text-xs font-medium" onclick="filterMenu('bebidas')">Bebidas</button>
+        </div>
+    </nav>
+
+    <!-- Grelha de Produtos -->
+    <main class="max-w-6xl mx-auto p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="menu-grid">
+        <!-- Itens injetados via JS -->
+    </main>
+
+    <!-- Carrinho Flutuante -->
+    <button id="float-cart" class="fixed bottom-8 right-8 z-40 bg-white shadow-2xl border border-gray-100 p-5 rounded-full hover:scale-105 transition-transform" onclick="toggleCartDisplay()">
+        <i class="fas fa-shopping-basket text-gray-800 text-xl"></i>
+        <span id="cart-count">0</span>
+    </button>
+
+    <!-- Modal do Carrinho -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="toggleCartDisplay()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col animate-slide-in">
+            <div class="p-6 border-b border-gray-50 flex justify-between items-center">
+                <h2 class="text-xl font-serif">Seu Pedido</h2>
+                <button onclick="toggleCartDisplay()" class="text-gray-400 hover:text-black"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            
+            <div id="cart-content" class="flex-grow overflow-y-auto">
+                <div id="cart-list" class="p-6 space-y-4">
+                    <!-- Itens do carrinho -->
+                </div>
+
+                <!-- Formulário de Checkout -->
+                <div id="checkout-form" class="p-6 border-t border-gray-100 space-y-4 hidden">
+                    <h3 class="font-bold text-sm uppercase tracking-wider text-gray-400">Finalizar Pedido</h3>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 ml-1">Seu Nome</label>
+                        <input type="text" id="cust-name" placeholder="Como podemos te chamar?">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 ml-1">Endereço de Entrega</label>
+                        <textarea id="cust-address" rows="2" placeholder="Rua, número, bairro e complemento"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 ml-1">Forma de Pagamento</label>
+                        <select id="cust-payment">
+                            <option value="">Selecione...</option>
+                            <option value="Pix">Pix</option>
+                            <option value="Crédito">Cartão de Crédito</option>
+                            <option value="Débito">Cartão de Débito</option>
+                            <option value="Dinheiro">Dinheiro</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-8 border-t border-gray-100 bg-gray-50">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-gray-500 font-medium">Total do Pedido</span>
+                    <span class="text-2xl font-bold" id="total-price">R$ 0,00</span>
+                </div>
+                <button id="main-cart-btn" onclick="handleCartAction()" class="w-full bg-[#25D366] text-white py-4 rounded-2xl font-bold hover:brightness-105 transition-all flex items-center justify-center space-x-3 shadow-lg">
+                    <i id="btn-icon" class="fab fa-whatsapp text-xl"></i>
+                    <span id="btn-text">Pedir pelo WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const WHATSAPP_NUMBER = "47997253582";
+        const OPENING_HOUR = 19;
+        const CLOSING_HOUR = 23;
+        
+        const categoryLabels = {
+            'combos': 'Combos',
+            'hots': 'Hots',
+            'temakis': 'Temakis',
+            'uramakis': 'Uramakis',
+            'especiais': 'Especiais e Fusion',
+            'bebidas': 'Bebidas'
+        };
+
+        const menuItems = [
+            { id: 1, cat: 'combos', name: 'Combi Naomi', size: '11 peças', desc: '2 sashimi salmão, 5 uramaki filadelfia, 4 hossomaki salmão.', price: 39.90 },
+            { id: 2, cat: 'combos', name: 'Combo Kioto', size: '14 peças + Temaki + Refri', desc: '4 hot, 5 uramaki filadelfia, 5 Pate grill, 1 temaki salmão grelhado e 1 Coca 350ml.', price: 69.90 },
+            { id: 3, cat: 'combos', name: 'Combo Kojiro', size: '15 peças', desc: '4 sashimi salmão, 5 uramaki filadelfia, 4 hossomaki salmão, 2 niguiri salmão.', price: 59.90 },
+            { id: 4, cat: 'combos', name: 'Combo Kyoshi', size: '17 peças', desc: '2 gunkan enjow, 2 gunkan pepino, 2 gunkan geleia pimenta, 2 sashimi, 5 skin laminado, 4 hot.', price: 69.80 },
+            { id: 5, cat: 'combos', name: 'Combo Nakashima', size: '22 peças + 2 Mini Temakis', desc: '5 uramaki filadelfia, 5 uramaki pate grill, 8 hot, 4 hosso kani, 2 mini temaki hot, 1 refri mini.', price: 59.80 },
+            { id: 6, cat: 'combos', name: 'Combo Casal', size: '34 peças + Coca 600ml', desc: '10 uramaki filadelfia, 10 uramaki grill pimenta, 2 niguiri, 2 mayumi joy, 10 hot.', price: 129.80 },
+            { id: 7, cat: 'combos', name: 'Mayumi Perfeito', size: '45 peças', desc: 'Uramakis variados (filadelfia, grill, skin, kani), 4 hossomaki salmao, 5 futomaki.', price: 99.90 },
+            { id: 8, cat: 'combos', name: 'Mayumi Especial', size: '44 peças', desc: '20 sashimi, 8 uramakis filadelfia, 8 niguiris joy, 2 mayumi ebi, 6 niguiris variados.', price: 178.90 },
+            { id: 9, cat: 'combos', name: 'Kiuri', size: '40 peças', desc: 'Sashimis variados, niguiris (salmao, kani, skin), uramakis e hossomakis diversos.', price: 110.00 },
+            { id: 10, cat: 'combos', name: 'Mayumi 18 peças', size: '18 peças', desc: 'Sashimis de salmão e tilápia, uramakis, niguiris e hossomakis.', price: 55.90 },
+            { id: 11, cat: 'combos', name: 'Combi 30 peças', size: '30 peças', desc: '10 uramakis pate grill, 10 uramaki filadelphia, 10 hot filadelphia crispy.', price: 69.90 },
+            { id: 12, cat: 'hots', name: 'Hot Crispy', size: '8 unidades', desc: 'Hot Filadélfia regado com molho Tare e crispy de couve.', price: 29.90 },
+            { id: 13, cat: 'hots', name: 'Hot Morango com Chocolate', size: '8 peças', desc: 'Alga, arroz, morango e Nutella.', price: 25.90 },
+            { id: 14, cat: 'hots', name: 'Hot Ebi', size: '8 unidades', desc: 'Hot filadélfia tempurá finalizado com camarão e molho especial.', price: 35.00 },
+            { id: 15, cat: 'hots', name: 'Hot Ebi Holl', size: '10 peças', desc: 'Alga, arroz, cebolinha, cream cheese e camarão empanado frito.', price: 35.90 },
+            { id: 16, cat: 'hots', name: 'Hot Filadélfia Tradicional', size: '10 peças', desc: 'Salmão, cream cheese, empanado na panko e finalizado com tarê.', price: 24.90 },
+            { id: 17, cat: 'hots', name: 'Hot Mayumi', size: '10 peças', desc: 'Sem arroz. Salmão, camarão e cream cheese na panko e molho especial.', price: 39.90 },
+            { id: 18, cat: 'hots', name: 'Promo Hot Filadélfia', size: '30 unidades', desc: '30 peças com alga nori, salmão, cream cheese, tarê e gergelim.', price: 49.90 },
+            { id: 19, cat: 'temakis', name: 'Temaki Califórnia', size: '1 unidade', desc: 'Manga, pepino e kani.', price: 28.90 },
+            { id: 20, cat: 'temakis', name: 'Temaki Camarão Tempurá', size: '1 unidade', desc: 'Camarão empanado panko, cream cheese e cebolinha.', price: 39.90 },
+            { id: 21, cat: 'temakis', name: 'Temaki de Salmão', size: '1 unidade', desc: 'Cone clássico de salmão fresco.', price: 31.90 },
+            { id: 22, cat: 'temakis', name: 'Temaki Enjoy', size: '1 unidade', desc: 'Salmão batido com cream cheese e cebolinha.', price: 33.90 },
+            { id: 23, cat: 'temakis', name: 'Temaki Filadélfia', size: '1 unidade', desc: 'Salmão e cream cheese.', price: 32.90 },
+            { id: 24, cat: 'temakis', name: 'Temaki Holl', size: '1 unidade', desc: 'Salmão empanado e frito.', price: 35.90 },
+            { id: 25, cat: 'temakis', name: 'Temaki em Dobro Patê Crispy', size: '2 unidades', desc: 'Patê de salmão com crispy de couve e tarê.', price: 49.90 },
+            { id: 26, cat: 'temakis', name: 'Temakis em Dobro Skin', size: '2 unidades', desc: 'Cone de skin finalizado com tarê.', price: 29.90 },
+            { id: 27, cat: 'temakis', name: 'Baby Temaki Mini Enjow', size: '4 unidades', desc: 'Pequenos temakis de salmão batido e cream cheese.', price: 39.90 },
+            { id: 28, cat: 'temakis', name: 'Baby Temaki Hot', size: '4 unidades', desc: 'Mini temakis empanados e fritos.', price: 39.90 },
+            { id: 29, cat: 'uramakis', name: 'Uramaki Filadélfia Laminado', size: '10 peças', desc: 'Envolto em lâmina de salmão maçaricado, geleia de pimenta e crispy.', price: 39.90 },
+            { id: 30, cat: 'uramakis', name: 'Uramaki Salmão Trufado', size: '10 peças', desc: 'Lâmina de salmão, flor de sal, azeite trufado e raspas de limão siciliano.', price: 39.90 },
+            { id: 31, cat: 'uramakis', name: 'Uramaki Califórnia', size: '10 peças', desc: 'Manga, pepino e kani.', price: 28.90 },
+            { id: 32, cat: 'uramakis', name: 'Uramaki Romeu e Julieta', size: '10 peças', desc: 'Morango, goiabada e cream cheese.', price: 24.90 },
+            { id: 33, cat: 'especiais', name: 'Ebi Holl Crocante', size: '4 peças', desc: 'Salmão e cream cheese envolto no camarão tempurá.', price: 39.90 },
+            { id: 34, cat: 'especiais', name: 'Mayumi Joe Grill', size: '4 peças', desc: 'Salmão envolto no arroz com patê maçaricado.', price: 39.90 },
+            { id: 35, cat: 'especiais', name: 'Mayumi Burguer Enjoy', size: 'Unidade', desc: 'Hambúrguer de arroz empanado com patê de salmão.', price: 43.90 },
+            { id: 36, cat: 'especiais', name: 'Mayumi Sanduba (Salmão)', size: 'Unidade', desc: 'Sanduíche de sushi empanado com salmão.', price: 35.90 },
+            { id: 37, cat: 'especiais', name: 'Big Hot Sushi', size: 'Unidade', desc: 'Sushi frito recheado com salmão cru, cream cheese.', price: 49.90 },
+            { id: 38, cat: 'especiais', name: 'Tataki de Salmão', size: '6 unidades', desc: 'Fatias de salmão selado envolto com gergelim.', price: 45.90 },
+            { id: 39, cat: 'especiais', name: 'Japa Executivo', size: '15 peças + Coca', desc: '5 uramaki joy, 5 hossomaki kani, 5 hot e Coca lata.', price: 35.91 },
+            { id: 40, cat: 'bebidas', name: 'Coca-Cola 2L', size: 'Garrafa 2 Litros', desc: 'Refrigerante gelado para toda a família.', price: 16.00 },
+            { id: 41, cat: 'bebidas', name: 'Guaraná 2L', size: 'Garrafa 2 Litros', desc: 'Refrigerante gelado de guaraná.', price: 15.00 },
+            { id: 42, cat: 'bebidas', name: 'Coca-Cola 600ml', size: 'Garrafa 600ml', desc: 'Refrigerante gelado ideal para dois.', price: 8.50 },
+            { id: 43, cat: 'bebidas', name: 'Cola-Cola Zero 600ml', size: 'Garrafa 600ml', desc: 'Sem açúcar. Refrigerante gelado.', price: 8.50 },
+            { id: 44, cat: 'bebidas', name: 'Sprite 600ml', size: 'Garrafa 600ml', desc: 'Refrigerante de limão gelado.', price: 8.50 },
+            { id: 45, cat: 'bebidas', name: 'Coca-Cola lata', size: 'Lata 350ml', desc: 'Refrigerante gelado em lata.', price: 6.00 },
+            { id: 46, cat: 'bebidas', name: 'Guaraná lata', size: 'Lata 350ml', desc: 'Refrigerante gelado de guaraná em lata.', price: 6.00 }
+        ];
+
+        let cart = [];
+        let isCheckoutMode = false;
+
+        function checkShopStatus() {
+            const now = new Date();
+            const hour = now.getHours();
+            const isOpen = hour >= OPENING_HOUR && hour < CLOSING_HOUR;
+            
+            const badge = document.getElementById('shop-status-badge');
+            if (isOpen) {
+                badge.innerHTML = `<span class="status-badge bg-green-100 text-green-600"><i class="fas fa-circle text-[6px] mr-2"></i> Aberto Agora</span>`;
+            } else {
+                badge.innerHTML = `<span class="status-badge bg-red-100 text-red-600"><i class="fas fa-circle text-[6px] mr-2"></i> Fechado</span>`;
+            }
+            return isOpen;
+        }
+
+        function renderItems(data, isFullMenu = false) {
+            const grid = document.getElementById('menu-grid');
+            if (!isFullMenu) {
+                grid.innerHTML = data.map(item => generateItemHtml(item)).join('');
+            } else {
+                let html = '';
+                const categories = ['combos', 'hots', 'temakis', 'uramakis', 'especiais', 'bebidas'];
+                categories.forEach(cat => {
+                    const filtered = data.filter(i => i.cat === cat);
+                    if (filtered.length > 0) {
+                        html += `
+                            <div class="category-header">
+                                <h2 class="text-2xl font-serif text-gray-800">${categoryLabels[cat]}</h2>
+                            </div>
+                        `;
+                        html += filtered.map(item => generateItemHtml(item)).join('');
+                    }
+                });
+                grid.innerHTML = html;
+            }
+        }
+
+        function generateItemHtml(item) {
+            return `
+                <div class="item-card p-6 rounded-3xl">
+                    <div class="mb-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="pr-2">
+                                <h3 class="font-bold text-lg leading-tight">${item.name}</h3>
+                                <span class="text-[10px] text-gray-400 uppercase tracking-widest font-semibold">${item.size}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-bold text-lg accent-color whitespace-nowrap">R$ ${item.price.toFixed(2).replace('.', ',')}</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-500 text-xs leading-relaxed font-light">${item.desc}</p>
+                    </div>
+                    <button onclick="addToCart(${item.id})" class="w-full bg-gray-50 hover:bg-black hover:text-white text-gray-800 py-3.5 rounded-2xl text-xs font-bold transition-all uppercase tracking-wider">
+                        Adicionar ao Pedido
+                    </button>
+                </div>
+            `;
+        }
+
+        function filterMenu(category) {
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                const btnText = btn.innerText.toLowerCase();
+                btn.classList.toggle('active', btnText.includes(category.substring(0, 4)) || (category === 'todos' && btnText === 'todos'));
+            });
+
+            const grid = document.getElementById('menu-grid');
+            grid.style.opacity = 0;
+            grid.style.transform = "translateY(10px)";
+            
+            setTimeout(() => {
+                if (category === 'todos') renderItems(menuItems, true);
+                else renderItems(menuItems.filter(i => i.cat === category), false);
+                grid.style.opacity = 1;
+                grid.style.transform = "translateY(0)";
+            }, 200);
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification bg-black/80 backdrop-blur-md text-white px-6 py-3 rounded-full text-xs font-medium mb-2 shadow-xl flex items-center space-x-3 pointer-events-auto';
+            toast.innerHTML = `<i class="fas fa-check-circle text-green-400"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        function addToCart(id) {
+            const item = menuItems.find(i => i.id === id);
+            const exists = cart.find(c => c.id === id);
+            if (exists) exists.q++;
+            else cart.push({ ...item, q: 1 });
+            updateCart();
+            showToast(`${item.name} adicionado!`);
+        }
+
+        function updateCart() {
+            const list = document.getElementById('cart-list');
+            const totalEl = document.getElementById('total-price');
+            const countEl = document.getElementById('cart-count');
+            
+            const totalItems = cart.reduce((a, b) => a + b.q, 0);
+            countEl.innerText = totalItems;
+            countEl.style.display = totalItems > 0 ? 'flex' : 'none';
+            
+            if (cart.length === 0) {
+                list.innerHTML = `<div class="text-center py-20"><i class="fas fa-shopping-basket text-4xl text-gray-100 mb-4"></i><p class="text-gray-300 text-sm">Vazio.</p></div>`;
+                totalEl.innerText = 'R$ 0,00';
+                document.getElementById('checkout-form').classList.add('hidden');
+                isCheckoutMode = false;
+                resetButton();
+                return;
+            }
+
+            let total = 0;
+            list.innerHTML = cart.map(item => {
+                total += item.price * item.q;
+                return `
+                    <div class="flex justify-between items-center bg-gray-50 p-4 rounded-2xl">
+                        <div class="flex-grow pr-4">
+                            <h4 class="font-bold text-sm">${item.name}</h4>
+                            <p class="text-xs text-gray-400">R$ ${item.price.toFixed(2).replace('.', ',')}</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <button onclick="changeQty(${item.id}, -1)" class="w-8 h-8 flex items-center justify-center bg-white rounded-lg border border-gray-100"><i class="fas fa-minus text-[10px]"></i></button>
+                            <span class="text-sm font-bold">${item.q}</span>
+                            <button onclick="changeQty(${item.id}, 1)" class="w-8 h-8 flex items-center justify-center bg-white rounded-lg border border-gray-100"><i class="fas fa-plus text-[10px]"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            totalEl.innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        function changeQty(id, val) {
+            const item = cart.find(c => c.id === id);
+            if (item) {
+                item.q += val;
+                if (item.q <= 0) cart = cart.filter(c => c.id !== id);
+                updateCart();
+            }
+        }
+
+        function toggleCartDisplay() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden');
+            document.body.style.overflow = modal.classList.contains('hidden') ? 'auto' : 'hidden';
+            if (modal.classList.contains('hidden')) {
+                isCheckoutMode = false;
+                resetButton();
+                document.getElementById('checkout-form').classList.add('hidden');
+            } else {
+                // Ao abrir, atualiza o status de horário no botão
+                if (!checkShopStatus()) {
+                    document.getElementById('btn-text').innerText = "Estamos Fechados no Momento";
+                    document.getElementById('main-cart-btn').style.backgroundColor = "#9ca3af";
+                } else if (!isCheckoutMode) {
+                    resetButton();
+                }
+            }
+        }
+
+        function resetButton() {
+            document.getElementById('btn-text').innerText = "Pedir pelo WhatsApp";
+            document.getElementById('btn-icon').className = "fab fa-whatsapp text-xl";
+            document.getElementById('main-cart-btn').style.backgroundColor = "#25D366";
+        }
+
+        function handleCartAction() {
+            if (cart.length === 0) return;
+            
+            // Verifica status antes de prosseguir
+            if (!checkShopStatus()) {
+                showToast("Desculpe, estamos fechados no momento.");
+                return;
+            }
+
+            if (!isCheckoutMode) {
+                isCheckoutMode = true;
+                document.getElementById('checkout-form').classList.remove('hidden');
+                document.getElementById('btn-text').innerText = "Confirmar Dados e Enviar";
+                document.getElementById('btn-icon').className = "fas fa-check-circle text-xl";
+                document.getElementById('main-cart-btn').style.backgroundColor = "#1a1a1a";
+                
+                document.getElementById('cart-content').scrollTo({
+                    top: document.getElementById('cart-content').scrollHeight,
+                    behavior: 'smooth'
+                });
+            } else {
+                sendOrder();
+            }
+        }
+
+        function sendOrder() {
+            const name = document.getElementById('cust-name').value;
+            const address = document.getElementById('cust-address').value;
+            const payment = document.getElementById('cust-payment').value;
+
+            if (!name || !address || !payment) {
+                showToast("Preencha todos os campos para continuar!");
+                return;
+            }
+
+            let msg = "🍱 *MAYUMI JAPANESE FOODS - NOVO PEDIDO*\n";
+            msg += "----------------------------------------\n\n";
+            
+            cart.forEach(i => {
+                msg += `✅ *${i.q}x* ${i.name}\n`;
+                msg += `   _R$ ${(i.price * i.q).toFixed(2).replace('.', ',')}_\n\n`;
+            });
+
+            msg += "----------------------------------------\n";
+            msg += `💰 *TOTAL: ${document.getElementById('total-price').innerText}*\n\n`;
+            
+            msg += "👤 *DADOS DO CLIENTE:*\n";
+            msg += `*Nome:* ${name}\n`;
+            msg += `*Endereço:* ${address}\n`;
+            msg += `*Pagamento:* ${payment}\n\n`;
+            msg += "_Pedido gerado via Menu Digital._";
+            
+            const zapLink = `https://wa.me/55${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+            window.open(zapLink);
+        }
+
+        // Inicialização
+        checkShopStatus();
+        filterMenu('todos');
+        
+        // Atualiza o status a cada minuto
+        setInterval(checkShopStatus, 60000);
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
